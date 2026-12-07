@@ -3,7 +3,8 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const ROOT = path.dirname(fileURLToPath(import.meta.url));
+const PROJECT_ROOT = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = process.argv.includes('--dist') ? path.join(PROJECT_ROOT, 'dist') : PROJECT_ROOT;
 const PORT = Number(process.env.PORT || 3000);
 
 const MIME_TYPES = {

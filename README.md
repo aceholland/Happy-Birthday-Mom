@@ -22,6 +22,23 @@ npm start
 
 Then open [http://localhost:3000](http://localhost:3000).
 
+## Deploying to Vercel
+
+Commit the complete project, including `src/`, `scripts/build.mjs`, and
+`vercel.json`, then push it to the repository connected to Vercel. The included
+configuration uses **Other** as the framework, runs `npm run build`, and publishes
+`dist/`. The build copies both `index.html` and every app asset into that folder.
+The local Node server is not needed on Vercel.
+
+To check the production files locally, run `npm run build`, followed by
+`npm run preview`. Stop any existing server on port 3000 first, or set `PORT` to
+a different port.
+
+If a deployment shows a blank page, check that `/src/main.js` and
+`/src/styles/base.css` load on the deployed URL. Deploying only `index.html`
+omits the application and stylesheets. After pushing this configuration, use
+the new Vercel deployment; redeploying an older commit will not include the fix.
+
 ## Checks
 
 Run `npm test` for batting timing and printable photo layout checks. Camera access is optional and requested only after clicking **Open camera**. Add your personal photos, music, and writing in `src/config.js` or use the room upload controls. Custom sticker files and the exact print reference can be added when supplied.
