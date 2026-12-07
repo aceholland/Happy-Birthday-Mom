@@ -1,0 +1,39 @@
+:root {
+  --ink: #1c1a17;
+  --paper: #f7f1e3;
+  --paper-back: #efe6d3;
+  --ivory: #fbf8f1;
+  --cream: #f4ece0;
+  --beige: #e7dcc8;
+  --gold: #c29b59;
+  --gold-soft: #e6d4ad;
+  --burgundy: #6b0f24;
+  --burgundy-dark: #4b0817;
+  --cherry: #961932;
+  --blush: #efb3c2;
+  --blush-d: #b84a68;
+  --desk: #e3d8c4;
+  --deskink: #2a2620;
+  --flip-ms: 820ms;
+  --flip-ease: cubic-bezier(0.42, 0.08, 0.24, 1);
+
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --desk: #241f1b;
+    --deskink: #eee5d4;
+  }
+}
+
+:root[data-theme="dark"] {
+  --desk: #241f1b;
+  --deskink: #eee5d4;
+}
+
+html {
+  scroll-padding-top: env(safe-area-inset-top, 0px);
+}

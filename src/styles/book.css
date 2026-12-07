@@ -1,0 +1,339 @@
+/* 3D Book stage, page turning physics, spine shadows, and corner curls */
+
+.book-stage {
+  perspective: 2200px;
+  perspective-origin: 50% 45%;
+}
+
+.book {
+  transform-style: preserve-3d;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: stretch;
+  position: relative;
+  margin: 0 auto;
+  max-width: 1080px;
+  transition: transform var(--flip-ms) var(--flip-ease);
+}
+
+.book.m {
+  grid-template-columns: 1fr;
+  max-width: 560px;
+}
+
+.half {
+  position: relative;
+  min-width: 0;
+  display: flex;
+}
+
+.half > .paper {
+  width: 100%;
+  min-height: 100%;
+}
+
+/* Match book sheet height on desktop so spreads stay crisp like bound pages */
+@media (min-width: 900px) {
+  .half > .paper {
+    min-height: 700px;
+  }
+}
+
+/* Spine gutter & stacked paper edge thickness */
+.half.L > .paper {
+  box-shadow:
+    inset -24px 0 28px -18px rgba(28, 26, 23, 0.24),
+    -3px 0 0 #e5dcc9,
+    -6px 2px 0 #d9ceb7,
+    0 12px 28px rgba(0, 0, 0, 0.2);
+}
+
+.half.R > .paper {
+  box-shadow:
+    inset 24px 0 28px -18px rgba(28, 26, 23, 0.2),
+    3px 0 0 #e5dcc9,
+    6px 2px 0 #d9ceb7,
+    0 12px 28px rgba(0, 0, 0, 0.2);
+}
+
+.book.is-cover .half.R > .paper {
+  box-shadow:
+    inset 14px 0 20px -14px rgba(28, 26, 23, 0.18),
+    4px 2px 0 #e5dcc9,
+    8px 4px 0 #d9ceb7,
+    0 16px 36px rgba(0, 0, 0, 0.26);
+}
+
+.book.is-back .half.L > .paper {
+  box-shadow:
+    inset -14px 0 20px -14px rgba(28, 26, 23, 0.18),
+    -4px 2px 0 #e5dcc9,
+    -8px 4px 0 #d9ceb7,
+    0 16px 36px rgba(0, 0, 0, 0.26);
+}
+
+.book.m .half.L > .paper {
+  box-shadow:
+    inset 14px 0 18px -14px rgba(28, 26, 23, 0.16),
+    3px 2px 0 #e5dcc9,
+    6px 4px 0 #d9ceb7,
+    0 12px 28px rgba(0, 0, 0, 0.22);
+}
+
+/* Center spine fold line on open desktop spreads */
+.book:not(.m):not(.is-cover):not(.is-back)::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  transform: translateX(-50%);
+  background: linear-gradient(
+    90deg,
+    rgba(28, 26, 23, 0.18),
+    rgba(28, 26, 23, 0.05) 50%,
+    rgba(28, 26, 23, 0.18)
+  );
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* Cast shadow onto the opposite half while the leaf swings over it */
+.cast-shadow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  opacity: 0;
+  animation: castShadow var(--flip-ms) var(--flip-ease) both;
+}
+
+.cast-shadow--L {
+  background: linear-gradient(90deg, rgba(20, 16, 12, 0.04) 20%, rgba(20, 16, 12, 0.35) 100%);
+}
+
+.cast-shadow--R {
+  background: linear-gradient(270deg, rgba(20, 16, 12, 0.04) 20%, rgba(20, 16, 12, 0.35) 100%);
+}
+
+@keyframes castShadow {
+  0% { opacity: 0; }
+  45% { opacity: 0.9; }
+  100% { opacity: 0; }
+}
+
+/* Turning 3D page leaf */
+.leaf {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  transform-style: preserve-3d;
+  z-index: 6;
+  pointer-events: none;
+  will-change: transform;
+  animation-duration: var(--flip-ms);
+  animation-timing-function: var(--flip-ease);
+  animation-fill-mode: both;
+}
+
+.book.m .leaf {
+  width: 100%;
+  left: 0;
+}
+
+.leaf.f {
+  left: 50%;
+  transform-origin: left center;
+  animation-name: flipForward;
+}
+
+.book.m .leaf.f {
+  left: 0;
+}
+
+.leaf.b {
+  left: 0;
+  transform-origin: right center;
+  animation-name: flipBackward;
+}
+
+.leaf.mb {
+  left: 0;
+  transform-origin: left center;
+  animation-name: flipMobileBack;
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+  background: var(--paper);
+  display: flex;
+}
+
+.face.bk {
+  transform: rotateY(180deg);
+}
+
+.face > .paper {
+  width: 100%;
+  min-height: 100%;
+  box-shadow: none;
+}
+
+/* Dynamic highlight & curl shading on the turning sheet */
+.face::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.face.front::after {
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.02) 0%, rgba(255, 252, 244, 0.14) 35%, rgba(0, 0, 0, 0.38) 100%);
+  animation: shadeFront var(--flip-ms) var(--flip-ease) both;
+}
+
+.face.bk::after {
+  background: linear-gradient(270deg, rgba(0, 0, 0, 0.02) 0%, rgba(255, 252, 244, 0.14) 35%, rgba(0, 0, 0, 0.38) 100%);
+  animation: shadeBack var(--flip-ms) var(--flip-ease) both;
+}
+
+@keyframes flipForward {
+  0% {
+    transform: rotateY(0deg);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+  }
+  50% {
+    transform: rotateY(-90deg);
+    box-shadow: -18px 18px 40px rgba(0, 0, 0, 0.28);
+  }
+  100% {
+    transform: rotateY(-180deg);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+  }
+}
+
+@keyframes flipBackward {
+  0% {
+    transform: rotateY(0deg);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+  }
+  50% {
+    transform: rotateY(90deg);
+    box-shadow: 18px 18px 40px rgba(0, 0, 0, 0.28);
+  }
+  100% {
+    transform: rotateY(180deg);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+  }
+}
+
+@keyframes flipMobileBack {
+  0% {
+    transform: rotateY(-180deg);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+  }
+  50% {
+    transform: rotateY(-90deg);
+    box-shadow: 18px 18px 40px rgba(0, 0, 0, 0.28);
+  }
+  100% {
+    transform: rotateY(0deg);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+  }
+}
+
+@keyframes shadeFront {
+  0% { opacity: 0; }
+  48% { opacity: 0.78; }
+  100% { opacity: 0.15; }
+}
+
+@keyframes shadeBack {
+  0% { opacity: 0.15; }
+  52% { opacity: 0.78; }
+  100% { opacity: 0; }
+}
+
+/* Interactive dog-ear page corner buttons */
+.corner-turn {
+  position: absolute;
+  bottom: 0;
+  width: 54px;
+  height: 54px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  z-index: 5;
+  overflow: hidden;
+  transition: width 0.22s ease, height 0.22s ease;
+}
+
+.corner-turn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.corner-turn--next {
+  right: 0;
+}
+
+.corner-turn--next::before {
+  background: linear-gradient(315deg, var(--desk) 48%, rgba(28, 26, 23, 0.16) 50%, #efe6d3 52%, var(--paper) 100%);
+  box-shadow: -3px -3px 8px rgba(0, 0, 0, 0.16);
+}
+
+.corner-turn--prev {
+  left: 0;
+}
+
+.corner-turn--prev::before {
+  background: linear-gradient(45deg, var(--desk) 48%, rgba(28, 26, 23, 0.16) 50%, #efe6d3 52%, var(--paper) 100%);
+  box-shadow: 3px -3px 8px rgba(0, 0, 0, 0.16);
+}
+
+.corner-turn:hover,
+.corner-turn:focus-visible {
+  width: 68px;
+  height: 68px;
+}
+
+.turn {
+  animation: turn 0.55s ease-out both;
+  transform-origin: left center;
+}
+
+@keyframes turn {
+  from {
+    opacity: 0;
+    transform: rotateY(-9deg) translateX(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .conf {
+    display: none;
+  }
+  .smoke {
+    opacity: 0.3;
+  }
+}
+
